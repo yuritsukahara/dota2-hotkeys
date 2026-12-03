@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -23,11 +24,25 @@ namespace Dota2Hotkeys
         public int Present { get { return Files.Values.Count(data => data != null); } }
     }
 
-    public sealed class BackupEntry
+    public sealed class BackupEntry : INotifyPropertyChanged
     {
         public string Path { get; set; }
-        public string Title { get; set; }
-        public string Details { get; set; }
+        public string Kind { get; set; }
+        public int FileCount { get; set; }
+        public string Title { get { return Utc.ToLocalTime().ToString("G", Language.Culture); } }
+        public string Details
+        {
+            get
+            {
+                string kind = Kind == "manual" ? "ManualBackup" : (Kind == "restore" ? "BeforeRestore" : "BeforeImport");
+                return Language.Get(kind) + "  ·  " + Language.Get(FileCount == 1 ? "FileOne" : "FileMany", FileCount);
+            }
+        }
+        public event PropertyChangedEventHandler PropertyChanged;
+        internal void RefreshLanguage()
+        {
+            if (PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs(String.Empty));
+        }
         public DateTime Utc { get; set; }
     }
 
@@ -38,9 +53,9 @@ namespace Dota2Hotkeys
         static readonly Regex ConsolePath = new Regex(@"\A(?:remote|local)/cfg/user_keys(?:_[0-9]{1,3}_slot[0-9]{1,2})?\.vcfg\z", RegexOptions.CultureInvariant);
         public static readonly string BackupFolder = Path.Combine(Steam.AppFolder, "Backups");
 
-        static void Check(bool condition, string message)
+        static void Check(bool condition, string key)
         {
-            if (!condition) throw new InvalidDataException(message);
+            if (!condition) throw Language.Error(key, msg => new InvalidDataException(msg));
         }
 
         static bool Allowed(string path) { return path == Personal || ConsolePath.IsMatch(path); }
@@ -49,7 +64,7 @@ namespace Dota2Hotkeys
         {
             using (var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                Check(stream.Length <= MaxFile, "Arquivo de hotkeys muito grande.");
+                Check(stream.Length <= MaxFile, "ErrFileLarge");
                 using (var reader = new BinaryReader(stream)) return reader.ReadBytes((int)stream.Length);
             }
         }
@@ -80,11 +95,11 @@ namespace Dota2Hotkeys
         public static Snapshot ImportFile(string file)
         {
             if (Path.GetExtension(file).Equals(".zip", StringComparison.OrdinalIgnoreCase)) return ReadBackup(file);
-            Check(Path.GetExtension(file).Equals(".lst", StringComparison.OrdinalIgnoreCase), "Escolha um backup ZIP do aplicativo ou um arquivo .lst do Dota 2.");
+            Check(Path.GetExtension(file).Equals(".lst", StringComparison.OrdinalIgnoreCase), "ErrExtension");
             byte[] data = ReadLimited(file);
             string contents = Encoding.UTF8.GetString(data).TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
             Check(Regex.IsMatch(contents, @"\A""?KeyBindings""?\s*\{", RegexOptions.IgnoreCase) && contents.TrimEnd().EndsWith("}"),
-                "O arquivo .lst precisa conter o bloco KeyBindings do Dota 2.");
+                "ErrKeyBindings");
             var result = new Snapshot { Name = Path.GetFileName(file), Utc = File.GetLastWriteTimeUtc(file) };
             result.Files.Add(Personal, data);
             return result;
@@ -93,7 +108,7 @@ namespace Dota2Hotkeys
         static void ValidateSize(Snapshot s)
         {
             Check(s.Files.Count <= MaxFiles && s.Files.Values.Where(b => b != null).Sum(b => (long)b.Length) <= MaxTotal,
-                "O conjunto de hotkeys ultrapassa o tamanho permitido.");
+                "ErrTotalSize");
         }
 
         static string Hash(byte[] data)
@@ -104,7 +119,7 @@ namespace Dota2Hotkeys
         public static string SaveBackup(Snapshot snapshot, string folder)
         {
             ValidateSize(snapshot);
-            Check(snapshot.Files.Count > 0, "Esta conta ainda não tem hotkeys para salvar.");
+            Check(snapshot.Files.Count > 0, "ErrNoFiles");
             string token = Guid.NewGuid().ToString("N");
             Directory.CreateDirectory(folder);
             string dest = Path.Combine(folder, String.Format("{0:yyyyMMdd-HHmmss}_{1}_{2}.zip", snapshot.Utc.ToLocalTime(), snapshot.SteamId, token.Substring(0, 8)));
@@ -118,7 +133,7 @@ namespace Dota2Hotkeys
                         new XAttribute("name", snapshot.Name), new XAttribute("kind", snapshot.Kind), new XAttribute("utc", XmlConvert.ToString(snapshot.Utc, XmlDateTimeSerializationMode.Utc)));
                     foreach (var item in snapshot.Files)
                     {
-                        Check(Allowed(item.Key), "Caminho de hotkeys inválido.");
+                        Check(Allowed(item.Key), "ErrPath");
                         var node = new XElement("file", new XAttribute("path", item.Key));
                         if (item.Value == null) node.Add(new XAttribute("missing", true));
                         else
@@ -139,46 +154,46 @@ namespace Dota2Hotkeys
 
         static byte[] EntryBytes(ZipArchiveEntry entry, int limit)
         {
-            Check(entry != null && entry.Length <= limit, "Backup incompleto ou com tamanho inválido.");
+            Check(entry != null && entry.Length <= limit, "ErrEntrySize");
             using (var stream = entry.Open())
             using (var reader = new BinaryReader(stream))
             {
                 byte[] data = reader.ReadBytes((int)entry.Length);
-                Check(data.Length == entry.Length && stream.ReadByte() == -1, "Arquivo corrompido no backup.");
+                Check(data.Length == entry.Length && stream.ReadByte() == -1, "ErrCorruptFile");
                 return data;
             }
         }
 
         public static Snapshot ReadBackup(string path)
         {
-            Check(new FileInfo(path).Length <= MaxTotal + 1024 * 1024, "Backup muito grande.");
+            Check(new FileInfo(path).Length <= MaxTotal + 1024 * 1024, "ErrZipSize");
             using (var file = File.OpenRead(path))
             using (var zip = new ZipArchive(file, ZipArchiveMode.Read))
             {
                 Check(zip.Entries.Count <= MaxFiles + 1 && zip.Entries.Select(e => e.FullName).Distinct(StringComparer.OrdinalIgnoreCase).Count() == zip.Entries.Count,
-                    "Backup com entradas repetidas ou em excesso.");
+                    "ErrEntries");
                 XElement root;
                 using (var data = new MemoryStream(EntryBytes(zip.GetEntry("manifest.xml"), 64 * 1024)))
                 using (var reader = XmlReader.Create(data, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
                     root = XElement.Load(reader);
-                Check(root.Name == "Dota2Hotkeys" && (string)root.Attribute("version") == "1", "Formato de backup desconhecido.");
+                Check(root.Name == "Dota2Hotkeys" && (string)root.Attribute("version") == "1", "ErrFormat");
                 var result = new Snapshot { SteamId = (string)root.Attribute("steamId"), Name = (string)root.Attribute("name"), Kind = (string)root.Attribute("kind"),
                     Utc = XmlConvert.ToDateTime((string)root.Attribute("utc"), XmlDateTimeSerializationMode.Utc) };
-                Check(Regex.IsMatch(result.SteamId ?? "", @"\A[0-9]{17}\z") && !String.IsNullOrWhiteSpace(result.Name), "O backup não identifica a conta.");
+                Check(Regex.IsMatch(result.SteamId ?? "", @"\A[0-9]{17}\z") && !String.IsNullOrWhiteSpace(result.Name), "ErrIdentity");
                 foreach (var node in root.Elements("file"))
                 {
                     string key = (string)node.Attribute("path");
-                    Check(key != null && Allowed(key) && !result.Files.ContainsKey(key), "Caminho de hotkeys inválido no backup.");
+                    Check(key != null && Allowed(key) && !result.Files.ContainsKey(key), "ErrBackupPath");
                     byte[] bytes = null;
                     if ((string)node.Attribute("missing") != "true")
                     {
                         bytes = EntryBytes(zip.GetEntry(key), MaxFile);
-                        Check(String.Equals(Hash(bytes), (string)node.Attribute("sha256"), StringComparison.OrdinalIgnoreCase), "A verificação de integridade do backup falhou.");
+                        Check(String.Equals(Hash(bytes), (string)node.Attribute("sha256"), StringComparison.OrdinalIgnoreCase), "ErrIntegrity");
                     }
                     result.Files.Add(key, bytes);
                     ValidateSize(result);
                 }
-                Check(result.Files.Count > 0 && zip.Entries.Count == result.Present + 1, "Conteúdo inesperado no backup.");
+                Check(result.Files.Count > 0 && zip.Entries.Count == result.Present + 1, "ErrContents");
                 return result;
             }
         }
@@ -194,9 +209,7 @@ namespace Dota2Hotkeys
                 {
                     var s = ReadBackup(path);
                     if (s.SteamId != account.SteamId) continue;
-                    string kind = s.Kind == "manual" ? "Backup manual" : (s.Kind == "restore" ? "Antes da restauração" : "Antes da importação");
-                    result.Add(new BackupEntry { Path = path, Utc = s.Utc, Title = s.Utc.ToLocalTime().ToString("dd/MM/yyyy  ·  HH:mm:ss", CultureInfo.InvariantCulture),
-                        Details = kind + "  ·  " + s.Present + (s.Present == 1 ? " arquivo" : " arquivos") });
+                    result.Add(new BackupEntry { Path = path, Utc = s.Utc, Kind = s.Kind, FileCount = s.Present });
                 }
                 catch (Exception e)
                 {
@@ -242,7 +255,7 @@ namespace Dota2Hotkeys
         {
             var matches = Process.GetProcessesByName("dota2");
             foreach (var process in matches) process.Dispose();
-            if (matches.Length != 0) throw new InvalidOperationException("Feche o Dota 2, aguarde a sincronização da Steam e tente novamente.");
+            if (matches.Length != 0) throw Language.Error("ErrCloseGame", msg => new InvalidOperationException(msg));
         }
 
         // A null result means that all selected files already matched the destination.
@@ -250,16 +263,16 @@ namespace Dota2Hotkeys
         {
             using (var mutex = new Mutex(false, @"Local\Dota2Hotkeys-Write-v1"))
             {
-                try { if (!mutex.WaitOne(0)) throw new IOException("Outra importação está em andamento."); }
+                try { if (!mutex.WaitOne(0)) throw Language.Error("ErrBusy", msg => new IOException(msg)); }
                 catch (AbandonedMutexException) { /* The previous writer left a verified backup. */ }
                 try
                 {
                     checkGame();
-                    Check(Directory.Exists(target.GameFolder), "A pasta da conta de destino não está disponível.");
+                    Check(Directory.Exists(target.GameFolder), "ErrTarget");
                     var original = NewSnapshot(target, restore ? "restore" : "import");
                     foreach (var change in files)
                     {
-                        Check(Allowed(change.Key), "Arquivo fora da seleção de hotkeys.");
+                        Check(Allowed(change.Key), "ErrOutside");
                         var current = Existing(Path.Combine(target.GameFolder, change.Key));
                         if (!Same(current, change.Value)) original.Files.Add(change.Key, current);
                     }
@@ -272,10 +285,10 @@ namespace Dota2Hotkeys
                         foreach (string key in original.Files.Keys)
                         {
                             string file = Path.Combine(target.GameFolder, key);
-                            Check(Same(original.Files[key], Existing(file)), "A Steam ou outro programa alterou as hotkeys. Aguarde a sincronização e tente novamente.");
+                            Check(Same(original.Files[key], Existing(file)), "ErrConcurrent");
                             WriteAtomic(file, files[key]);
                             applied.Add(key);
-                            Check(Same(files[key], Existing(file)), "Falha ao conferir as hotkeys gravadas.");
+                            Check(Same(files[key], Existing(file)), "ErrVerify");
                         }
                     }
                     catch (Exception failure)
@@ -292,7 +305,7 @@ namespace Dota2Hotkeys
                             }
                             catch (Exception) { failed.Add(key); }
                         }
-                        if (failed.Count != 0) throw new IOException("Restaure o backup para recuperar estes arquivos: " + String.Join(", ", failed) + "\n" + backup, failure);
+                        if (failed.Count != 0) throw Language.Error("ErrRecovery", msg => new IOException(msg, failure), String.Join(", ", failed), backup);
                         throw;
                     }
                     return backup;

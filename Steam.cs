@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -10,9 +11,21 @@ using System.Windows.Media.Imaging;
 
 namespace Dota2Hotkeys
 {
-    public sealed class Account
+    public sealed class Account : INotifyPropertyChanged
     {
-        public string Name { get; set; }
+        string personaName;
+        internal string LocalId { get; set; }
+        public string Name
+        {
+            get { return String.IsNullOrWhiteSpace(personaName) ? Language.Get("UnknownAccount", LocalId) : personaName; }
+            set { personaName = value; }
+        }
+        public event PropertyChangedEventHandler PropertyChanged;
+        internal void RefreshLanguage()
+        {
+            if (PropertyChanged != null && String.IsNullOrWhiteSpace(personaName))
+                PropertyChanged(this, new PropertyChangedEventArgs(String.Empty));
+        }
         public string SteamId { get; set; }
         public string GameFolder { get; set; }
         public ImageSource Avatar { get; set; }
@@ -80,8 +93,8 @@ namespace Dota2Hotkeys
                 if (!Directory.Exists(game)) continue;
                 string id = (SteamBase + number).ToString(CultureInfo.InvariantCulture);
                 string name;
-                if (!names.TryGetValue(id, out name) || String.IsNullOrWhiteSpace(name)) name = "Conta " + folder.Name;
-                var account = new Account { Name = name, SteamId = id, GameFolder = game };
+                names.TryGetValue(id, out name);
+                var account = new Account { Name = name, LocalId = folder.Name, SteamId = id, GameFolder = game };
                 foreach (var extension in new[] { ".png", ".jpg", ".jpeg" })
                 {
                     string avatar = Path.Combine(root, "config", "avatarcache", id + extension);

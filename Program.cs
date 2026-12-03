@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Automation;
 using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
@@ -32,6 +33,10 @@ namespace Dota2Hotkeys
         string steamRoot, externalPath;
         Snapshot visibleSource;
         bool changing;
+        readonly string languageFile;
+        string steamStatusKey, noticeKey;
+        object[] noticeArgs;
+        bool noticeError;
         CancellationTokenSource search;
 
         T Get<T>(string name) where T : FrameworkElement { return (T)Window.FindName(name); }
@@ -46,12 +51,17 @@ namespace Dota2Hotkeys
             Window.Closed += delegate { if (search != null) search.Cancel(); };
         }
 
-        public MainWindow(string root)
+        public MainWindow(string root) : this(root, Path.Combine(Steam.AppFolder, "language.txt")) { }
+
+        public MainWindow(string root, string languageFile)
         {
+            this.languageFile = languageFile;
             using (var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("Main.xaml"))
                 Window = (Window)XamlReader.Load(stream);
             using (var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("app.ico"))
                 Window.Icon = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            using (var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("tangoleague-logo.png"))
+                Get<Image>("BrandLogo").Source = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             source = Get<ComboBox>("Source");
             target = Get<ComboBox>("Target");
             backupAccount = Get<ComboBox>("BackupAccount");
@@ -59,6 +69,17 @@ namespace Dota2Hotkeys
             consoleKeys = Get<CheckBox>("ConsoleKeys");
             history = Get<ListBox>("HistoryList");
 
+            ApplyLanguage(Language.ReadPreference(languageFile));
+            Get<RadioButton>("LangPT").Checked += delegate { SelectLanguage("pt-BR"); };
+            Get<RadioButton>("LangEN").Checked += delegate { SelectLanguage("en-US"); };
+            Bind("MinimizeWindow", () => SystemCommands.MinimizeWindow(Window));
+            Bind("MaximizeWindow", delegate
+            {
+                if (Window.WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(Window);
+                else SystemCommands.MaximizeWindow(Window);
+            });
+            Bind("CloseWindow", () => SystemCommands.CloseWindow(Window));
+            Window.StateChanged += delegate { UpdateCaption(); };
             Bind("ChooseSteam", ChooseFolder);
             Bind("PickFile", ChooseFile);
             Bind("Apply", Import);
@@ -76,6 +97,45 @@ namespace Dota2Hotkeys
             Run(delegate { Load(root); });
         }
 
+        void UpdateCaption()
+        {
+            bool maximized = Window.WindowState == WindowState.Maximized;
+            var button = Get<Button>("MaximizeWindow");
+            button.ToolTip = Language.Get(maximized ? "RestoreWindow" : "Maximize");
+            AutomationProperties.SetName(button, (string)button.ToolTip);
+            Get<System.Windows.Shapes.Path>("MaximizeGlyph").Data = Geometry.Parse(maximized ?
+                "M0,3 H7 V10 H0 Z M3,3 V0 H10 V7 H7" : "M0,0 H10 V10 H0 Z");
+        }
+
+        void SelectLanguage(string name)
+        {
+            if (Language.Culture.Name == name) return;
+            ApplyLanguage(name);
+            try { Language.SavePreference(languageFile); }
+            catch (IOException) { Status("PreferenceError", true); }
+            catch (UnauthorizedAccessException) { Status("PreferenceError", true); }
+            catch (System.Security.SecurityException) { Status("PreferenceError", true); }
+        }
+
+        void ApplyLanguage(string name)
+        {
+            Language.Apply(Window, name);
+            Get<RadioButton>(Language.English ? "LangEN" : "LangPT").IsChecked = true;
+            foreach (var account in accounts) account.RefreshLanguage();
+            foreach (BackupEntry entry in history.Items) entry.RefreshLanguage();
+            UpdateCaption();
+            if (steamStatusKey != null) SetSteamStatus(steamStatusKey);
+            Get<Button>("ChooseSteam").ToolTip = steamRoot ?? Language.Get("SteamFolderHint");
+            UpdateSourceLabels();
+            if (noticeKey != null) RenderNotice();
+        }
+
+        void SetSteamStatus(string key)
+        {
+            steamStatusKey = key;
+            Get<TextBlock>("SteamStatus").Text = Language.Get(key, accounts.Count);
+        }
+
         async void FindSteam(object sender, EventArgs e)
         {
             Window.ContentRendered -= FindSteam;
@@ -83,8 +143,8 @@ namespace Dota2Hotkeys
             using (var job = new CancellationTokenSource())
             {
                 search = job;
-                Get<TextBlock>("SteamStatus").Text = "Buscando Steam…";
-                Status("Buscando a instalação da Steam. Você também pode escolher a pasta.", false);
+                SetSteamStatus("FindingSteam");
+                Status("FindingHint", false);
                 try
                 {
                     var token = job.Token;
@@ -96,8 +156,8 @@ namespace Dota2Hotkeys
                 {
                     if (!job.IsCancellationRequested)
                     {
-                        Get<TextBlock>("SteamStatus").Text = "Steam não localizada";
-                        Status("Escolha a pasta da Steam. " + err.Message, true);
+                        SetSteamStatus("SteamNotFound");
+                        Status("ChooseFolderError", true, err);
                     }
                 }
                 finally { search = null; }
@@ -111,40 +171,49 @@ namespace Dota2Hotkeys
             catch (Exception e)
             {
                 UpdateButtons();
-                Status("Não foi possível concluir. " + e.Message, true);
+                Status("ErrorNotice", true, e);
             }
         }
 
-        void Status(string message, bool error)
+        void Status(string key, bool error, params object[] args)
+        {
+            noticeKey = key;
+            noticeArgs = args;
+            noticeError = error;
+            RenderNotice();
+        }
+
+        void RenderNotice()
         {
             var notice = Get<TextBlock>("Notice");
-            notice.Text = message;
-            notice.Foreground = new SolidColorBrush(error ? Color.FromRgb(255, 173, 145) : Color.FromRgb(188, 199, 193));
+            var args = noticeArgs.Select(arg => arg is Exception ? Language.Describe((Exception)arg) : arg).ToArray();
+            notice.Text = Language.Get(noticeKey, args);
+            notice.Foreground = new SolidColorBrush(noticeError ? Color.FromRgb(255, 181, 191) : Color.FromRgb(209, 196, 222));
         }
 
         void ReadyMessage()
         {
-            if (steamRoot == null) { Status("Selecione a pasta da Steam para encontrar suas contas.", false); return; }
-            if (accounts.Count == 0) { Status("Abra o Dota 2 uma vez na conta desejada e selecione a pasta da Steam novamente.", false); return; }
+            if (steamRoot == null) { Status("PickFolderHint", false); return; }
+            if (accounts.Count == 0) { Status("NoAccounts", false); return; }
             var processes = Process.GetProcessesByName("dota2");
             foreach (var p in processes) p.Dispose();
-            if (processes.Length > 0) Status("Dota 2 aberto. Feche o jogo antes de importar ou restaurar.", false);
+            if (processes.Length > 0) Status("GameRunning", false);
             else if (!BackupPage && Target == null && accounts.Count == 1 && externalPath == null)
-                Status("Para importar nesta conta, escolha Usar arquivo. Para salvar as hotkeys, abra Backups.", false);
-            else Status("Aguarde a sincronização da Steam antes de alterar as hotkeys.", false);
+                Status("OneAccountHelp", false);
+            else Status("SyncHint", false);
         }
 
         void ChooseFolder()
         {
             using (var picker = new Forms.FolderBrowserDialog())
             {
-                picker.Description = "Escolha a pasta de instalação da Steam ou a subpasta userdata.";
+                picker.Description = Language.Get("ChooseFolderDialog");
                 picker.ShowNewFolderButton = false;
                 if (steamRoot != null) picker.SelectedPath = steamRoot;
                 var owner = new NativeOwner(new WindowInteropHelper(Window).Handle);
                 if (picker.ShowDialog(owner) != Forms.DialogResult.OK) return;
                 string normalized = Steam.Normalize(picker.SelectedPath);
-                if (normalized == null) throw new InvalidDataException("Escolha a pasta da Steam que contém userdata.");
+                if (normalized == null) throw Language.Error("InvalidFolder", msg => new InvalidDataException(msg));
                 Load(normalized);
                 if (search != null) search.Cancel();
                 Steam.Remember(normalized);
@@ -173,9 +242,9 @@ namespace Dota2Hotkeys
                 target.SelectedIndex = -1;
             }
             finally { changing = false; }
-            Get<TextBlock>("SteamStatus").Text = accounts.Count == 1 ? "1 conta com Dota" : accounts.Count + " contas com Dota";
+            SetSteamStatus(accounts.Count == 1 ? "AccountOne" : "AccountMany");
             Get<System.Windows.Shapes.Ellipse>("SteamDot").Opacity = accounts.Count == 0 ? 0.35 : 1;
-            Get<Button>("ChooseSteam").ToolTip = root ?? "Localizar a instalação da Steam";
+            Get<Button>("ChooseSteam").ToolTip = root ?? Language.Get("SteamFolderHint");
             ChangeSource();
             RefreshHistory();
         }
@@ -201,11 +270,11 @@ namespace Dota2Hotkeys
                 ChangeSource();
                 return;
             }
-            var picker = new OpenFileDialog { Title = "Escolher hotkeys de origem",
-                Filter = "Hotkeys do Dota 2 (*.zip;*.lst)|*.zip;*.lst|Backup do aplicativo (*.zip)|*.zip|Perfil de hotkeys (*.lst)|*.lst" };
+            var picker = new OpenFileDialog { Title = Language.Get("ChooseSourceFile"),
+                Filter = Language.Get("FileFilter") };
             if (picker.ShowDialog(Window) != true) return;
             var imported = Hotkeys.ImportFile(picker.FileName);
-            if (imported.Present == 0) throw new InvalidDataException("Este backup registra a ausência de arquivos. Use a aba Backups para restaurar esse estado na conta original.");
+            if (imported.Present == 0) throw Language.Error("EmptyArchive", msg => new InvalidDataException(msg));
             externalPath = picker.FileName;
             visibleSource = imported;
             ChangeSource();
@@ -223,13 +292,11 @@ namespace Dota2Hotkeys
                 if (external && Target == null && accounts.Count == 1) target.SelectedIndex = 0;
             }
             finally { changing = false; }
-            Get<Button>("PickFile").Content = external ? "Usar conta" : "Usar arquivo…";
             source.Visibility = external ? Visibility.Collapsed : Visibility.Visible;
             Get<Border>("FileCard").Visibility = external ? Visibility.Visible : Visibility.Collapsed;
             if (external)
             {
                 Get<TextBlock>("FileTitle").Text = Path.GetFileName(externalPath);
-                Get<TextBlock>("FileDetails").Text = visibleSource.SteamId == null ? "Perfil de hotkeys do Dota 2" : visibleSource.Name + "  ·  " + visibleSource.SteamId;
                 Get<Border>("FileCard").ToolTip = externalPath;
             }
             else
@@ -243,10 +310,20 @@ namespace Dota2Hotkeys
             gameKeys.IsChecked = hasPersonal;
             consoleKeys.IsEnabled = extra > 0;
             consoleKeys.IsChecked = extra > 0;
-            Get<TextBlock>("GameInfo").Text = hasPersonal ? "Habilidades, itens e teclas por herói." : "Perfil de hotkeys indisponível nesta origem.";
-            Get<TextBlock>("ConsoleInfo").Text = extra > 0 ? "Comandos adicionais atribuídos a teclas  ·  " + extra + (extra == 1 ? " arquivo" : " arquivos") : "Nenhum arquivo de binds nesta origem.";
+            UpdateSourceLabels();
             ReadyMessage();
             UpdateButtons();
+        }
+
+        void UpdateSourceLabels()
+        {
+            bool external = externalPath != null;
+            Get<Button>("PickFile").Content = Language.Get(external ? "UseAccount" : "UseFile");
+            if (external && visibleSource != null)
+                Get<TextBlock>("FileDetails").Text = visibleSource.SteamId == null ? Language.Get("DotaProfile") : visibleSource.Name + "  ·  " + visibleSource.SteamId;
+            int extra = visibleSource == null ? 0 : visibleSource.Files.Count(p => p.Key != Hotkeys.Personal && p.Value != null);
+            Get<TextBlock>("GameInfo").Text = Language.Get(gameKeys.IsEnabled && visibleSource != null ? "DotaKeysInfo" : "NoProfile");
+            Get<TextBlock>("ConsoleInfo").Text = Language.Get(extra == 0 ? "NoBinds" : (extra == 1 ? "ConsoleInfoOne" : "ConsoleInfoMany"), extra);
         }
 
         void RefreshHistory()
@@ -256,7 +333,7 @@ namespace Dota2Hotkeys
             history.ItemsSource = entries;
             history.SelectedIndex = entries.Count == 0 ? -1 : 0;
             Get<StackPanel>("EmptyHistory").Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (unreadable > 0) Status(unreadable + " backup(s) ilegível(is). Abra a pasta para conferir.", true);
+            if (unreadable > 0) Status("UnreadableBackups", true, unreadable);
             UpdateButtons();
         }
 
@@ -275,11 +352,10 @@ namespace Dota2Hotkeys
             var current = externalPath == null ? Hotkeys.ReadAccount(Source) : visibleSource;
             var selection = current.Files.Where(p => p.Value != null && (p.Key == Hotkeys.Personal ? gameKeys.IsChecked == true : consoleKeys.IsChecked == true))
                 .ToDictionary(p => p.Key, p => p.Value);
-            if (selection.Count == 0) throw new InvalidDataException("Nenhum arquivo selecionado está disponível na origem.");
+            if (selection.Count == 0) throw Language.Error("UnavailableFiles", msg => new InvalidDataException(msg));
             string backup = Hotkeys.Apply(dest, selection, Hotkeys.BackupFolder, false, Hotkeys.RequireGameClosed);
             backupAccount.SelectedItem = dest;
-            Status(backup == null ? "A conta de destino já usa as hotkeys selecionadas." :
-                "Hotkeys importadas em " + dest.Name + ". O backup anterior está na aba Backups.", false);
+            Status(backup == null ? "AlreadyImported" : "Imported", false, dest.Name);
         }
 
         void SaveBackup()
@@ -288,7 +364,7 @@ namespace Dota2Hotkeys
             string saved = Hotkeys.SaveBackup(Hotkeys.ReadAccount(BackupAccount), Hotkeys.BackupFolder);
             RefreshHistory();
             history.SelectedItem = history.Items.Cast<BackupEntry>().FirstOrDefault(b => b.Path == saved);
-            Status("Backup de " + BackupAccount.Name + " salvo. Use Abrir pasta dos backups para levar o ZIP a outro PC.", false);
+            Status("BackupSaved", false, BackupAccount.Name);
         }
 
         void Restore()
@@ -297,14 +373,13 @@ namespace Dota2Hotkeys
             if (selected == null || BackupAccount == null) return;
             Hotkeys.RequireGameClosed();
             var s = Hotkeys.ReadBackup(selected.Path);
-            if (s.SteamId != BackupAccount.SteamId) throw new InvalidDataException("O backup pertence a outra conta.");
-            if (MessageBox.Show(Window, "Restaurar o backup de " + selected.Title + " em " + BackupAccount.Name + " (" + s.SteamId +
-                    ")?\n\nO aplicativo vai salvar as hotkeys atuais antes de restaurar.", "Restaurar hotkeys", MessageBoxButton.YesNo, MessageBoxImage.Question,
+            if (s.SteamId != BackupAccount.SteamId) throw Language.Error("WrongAccount", msg => new InvalidDataException(msg));
+            if (MessageBox.Show(Window, Language.Get("RestorePrompt", selected.Title, BackupAccount.Name, s.SteamId), Language.Get("RestoreTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question,
                     MessageBoxResult.No) != MessageBoxResult.Yes) return;
             string saved = Hotkeys.Apply(BackupAccount, s.Files, Hotkeys.BackupFolder, true, Hotkeys.RequireGameClosed);
             if (externalPath == null && Source == BackupAccount) ChangeSource();
             RefreshHistory();
-            Status(saved == null ? "A conta já está com as hotkeys deste backup." : "Hotkeys de " + BackupAccount.Name + " restauradas.", false);
+            Status(saved == null ? "AlreadyRestored" : "Restored", false, BackupAccount.Name);
         }
 
         void OpenBackups()

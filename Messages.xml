@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<messages>
+  <message id="SteamFolder" pt="Pasta da Steam" en="Steam folder"/>
+  <message id="SteamFolderHint" pt="Selecionar a instalação da Steam ou a pasta userdata" en="Select your Steam installation or its userdata folder"/>
+  <message id="ImportTabLabel" pt="Importar" en="Import"/>
+  <message id="BackupsLabel" pt="Backups" en="Backups"/>
+  <message id="ImportHotkeys" pt="Importar hotkeys" en="Import hotkeys"/>
+  <message id="ImportIntro" pt="Escolha a origem dos atalhos e a conta que vai recebê-los." en="Choose where to copy the hotkeys from and which account will receive them."/>
+  <message id="UseFile" pt="Usar arquivo…" en="Use file…"/>
+  <message id="UseAccount" pt="Usar conta" en="Use account"/>
+  <message id="SourceLabel" pt="Origem" en="Source"/>
+  <message id="SourceHint" pt="Escolher conta de origem" en="Choose a source account"/>
+  <message id="SourceAccount" pt="Conta de origem" en="Source account"/>
+  <message id="TargetLabel" pt="Destino" en="Destination"/>
+  <message id="TargetHint" pt="Escolher conta de destino" en="Choose a destination account"/>
+  <message id="TargetAccount" pt="Conta de destino" en="Destination account"/>
+  <message id="HotkeysHeading" pt="Hotkeys para importar" en="Hotkeys to import"/>
+  <message id="DotaKeys" pt="Atalhos do Dota" en="Dota hotkeys"/>
+  <message id="DotaKeysInfo" pt="Habilidades, itens e teclas por herói." en="Abilities, items and hero-specific hotkeys."/>
+  <message id="NoProfile" pt="Perfil de hotkeys indisponível nesta origem." en="This source has no Dota hotkey profile."/>
+  <message id="ConsoleBinds" pt="Binds de console" en="Console binds"/>
+  <message id="ConsoleInfoOne" pt="Comandos adicionais atribuídos a teclas  ·  {0} arquivo" en="Additional commands bound to keys  ·  {0} file"/>
+  <message id="ConsoleInfoMany" pt="Comandos adicionais atribuídos a teclas  ·  {0} arquivos" en="Additional commands bound to keys  ·  {0} files"/>
+  <message id="NoBinds" pt="Nenhum arquivo de binds nesta origem." en="No console binds found in this source."/>
+  <message id="AutoBackup" pt="Backup automático" en="Automatic backup"/>
+  <message id="UndoTip" pt="Você pode desfazer a importação na aba Backups." en="You can undo an import from the Backups tab."/>
+  <message id="BackupIntro" pt="Salve as hotkeys de uma conta ou recupere uma versão anterior." en="Save an account’s hotkeys or restore an earlier version."/>
+  <message id="SteamAccount" pt="Conta Steam" en="Steam account"/>
+  <message id="ChooseAccount" pt="Escolher conta" en="Choose an account"/>
+  <message id="BackupAccountLabel" pt="Conta dos backups" en="Backup account"/>
+  <message id="CreateBackup" pt="Criar backup" en="Create backup"/>
+  <message id="OpenBackupFolder" pt="Abrir pasta dos backups" en="Open backup folder"/>
+  <message id="AccountHistory" pt="Histórico da conta" en="Account history"/>
+  <message id="BackupHistory" pt="Histórico de backups" en="Backup history"/>
+  <message id="EmptyBackups" pt="Nenhum backup desta conta" en="No backups for this account"/>
+  <message id="EmptyBackupsHelp" pt="Os backups manuais e automáticos aparecem aqui." en="Manual and automatic backups appear here."/>
+  <message id="RestoreSelected" pt="Restaurar selecionado" en="Restore selected backup"/>
+  <message id="LanguageLabel" pt="Idioma" en="Language"/>
+  <message id="Minimize" pt="Minimizar" en="Minimize"/>
+  <message id="Maximize" pt="Maximizar" en="Maximize"/>
+  <message id="RestoreWindow" pt="Restaurar janela" en="Restore window"/>
+  <message id="CloseWindow" pt="Fechar" en="Close"/>
+  <message id="FindingSteam" pt="Buscando Steam…" en="Finding Steam…"/>
+  <message id="FindingHint" pt="Buscando a instalação da Steam. Você também pode escolher a pasta." en="Looking for Steam. You can also choose its folder."/>
+  <message id="SteamNotFound" pt="Steam não localizada" en="Steam not found"/>
+  <message id="ChooseFolderError" pt="Escolha a pasta da Steam. {0}" en="Choose your Steam folder. {0}"/>
+  <message id="ErrorNotice" pt="Não foi possível concluir. {0}" en="Couldn’t complete the operation. {0}"/>
+  <message id="PickFolderHint" pt="Selecione a pasta da Steam para encontrar suas contas." en="Choose your Steam folder to find your accounts."/>
+  <message id="NoAccounts" pt="Abra o Dota 2 uma vez na conta desejada e selecione a pasta da Steam novamente." en="Launch Dota 2 once on the account you want, then select the Steam folder again."/>
+  <message id="GameRunning" pt="Dota 2 aberto. Feche o jogo antes de importar ou restaurar." en="Dota 2 is running. Close the game before importing or restoring hotkeys."/>
+  <message id="OneAccountHelp" pt="Para importar nesta conta, escolha Usar arquivo. Para salvar as hotkeys, abra Backups." en="Choose Use file to import into this account. Open Backups to save its hotkeys."/>
+  <message id="SyncHint" pt="Aguarde a sincronização da Steam antes de alterar as hotkeys." en="Wait for Steam to finish syncing before changing hotkeys."/>
+  <message id="ChooseFolderDialog" pt="Escolha a pasta de instalação da Steam ou a subpasta userdata." en="Choose your Steam installation folder or its userdata subfolder."/>
+  <message id="InvalidFolder" pt="Escolha a pasta da Steam que contém userdata." en="Choose the Steam folder that contains userdata."/>
+  <message id="AccountOne" pt="{0} conta com Dota" en="{0} Dota account"/>
+  <message id="AccountMany" pt="{0} contas com Dota" en="{0} Dota accounts"/>
+  <message id="ChooseSourceFile" pt="Escolher hotkeys de origem" en="Choose a hotkey file"/>
+  <message id="EmptyArchive" pt="Este backup registra a ausência de arquivos. Use a aba Backups para restaurar esse estado na conta original." en="This backup records missing files. Use the Backups tab to restore that state on the original account."/>
+  <message id="DotaProfile" pt="Perfil de hotkeys do Dota 2" en="Dota 2 hotkey profile"/>
+  <message id="UnreadableBackups" pt="Backups ilegíveis: {0}. Abra a pasta para conferir." en="Unreadable backups: {0}. Open the backup folder to check."/>
+  <message id="UnavailableFiles" pt="Nenhum arquivo selecionado está disponível na origem." en="None of the selected files are available at the source."/>
+  <message id="AlreadyImported" pt="A conta de destino já usa as hotkeys selecionadas." en="The destination account already uses the selected hotkeys."/>
+  <message id="Imported" pt="Hotkeys importadas em {0}. O backup anterior está na aba Backups." en="Hotkeys imported into {0}. The previous settings are in the Backups tab."/>
+  <message id="BackupSaved" pt="Backup de {0} salvo. Use Abrir pasta dos backups para levar o ZIP a outro PC." en="Backup saved for {0}. Use Open backup folder to copy the ZIP to another PC."/>
+  <message id="WrongAccount" pt="O backup pertence a outra conta." en="This backup belongs to another account."/>
+  <message id="RestoreTitle" pt="Restaurar hotkeys" en="Restore hotkeys"/>
+  <message id="AlreadyRestored" pt="A conta já está com as hotkeys deste backup." en="This account already uses the hotkeys in this backup."/>
+  <message id="Restored" pt="Hotkeys de {0} restauradas." en="Restored hotkeys for {0}."/>
+  <message id="UnknownAccount" pt="Conta {0}" en="Account {0}"/>
+  <message id="ManualBackup" pt="Backup manual" en="Manual backup"/>
+  <message id="BeforeRestore" pt="Antes da restauração" en="Before restore"/>
+  <message id="BeforeImport" pt="Antes da importação" en="Before import"/>
+  <message id="FileOne" pt="{0} arquivo" en="{0} file"/>
+  <message id="FileMany" pt="{0} arquivos" en="{0} files"/>
+  <message id="ErrFileLarge" pt="Arquivo de hotkeys muito grande." en="The hotkey file is too large."/>
+  <message id="ErrExtension" pt="Escolha um backup ZIP do aplicativo ou um arquivo .lst do Dota 2." en="Choose a ZIP backup created by this app or a Dota 2 .lst file."/>
+  <message id="ErrKeyBindings" pt="O arquivo .lst precisa conter o bloco KeyBindings do Dota 2." en="The .lst file must contain the Dota 2 KeyBindings block."/>
+  <message id="ErrTotalSize" pt="O conjunto de hotkeys ultrapassa o tamanho permitido." en="These hotkeys exceed the size limit."/>
+  <message id="ErrNoFiles" pt="Esta conta ainda não tem hotkeys para salvar." en="This account has no hotkeys to save yet."/>
+  <message id="ErrPath" pt="Caminho de hotkeys inválido." en="Invalid hotkey file path."/>
+  <message id="ErrEntrySize" pt="Backup incompleto ou com tamanho inválido." en="The backup is incomplete or has an invalid size."/>
+  <message id="ErrCorruptFile" pt="Arquivo corrompido no backup." en="A file in the backup is corrupt."/>
+  <message id="ErrZipSize" pt="Backup muito grande." en="The backup is too large."/>
+  <message id="ErrEntries" pt="Backup com entradas repetidas ou em excesso." en="The backup contains duplicate entries or too many files."/>
+  <message id="ErrFormat" pt="Formato de backup desconhecido." en="Unrecognized backup format."/>
+  <message id="ErrIdentity" pt="O backup não identifica a conta." en="The backup contains no valid account information."/>
+  <message id="ErrBackupPath" pt="Caminho de hotkeys inválido no backup." en="The backup contains an invalid hotkey path."/>
+  <message id="ErrIntegrity" pt="A verificação de integridade do backup falhou." en="The backup failed its integrity check."/>
+  <message id="ErrContents" pt="Conteúdo inesperado no backup." en="Unexpected contents in the backup."/>
+  <message id="ErrCloseGame" pt="Feche o Dota 2, aguarde a sincronização da Steam e tente novamente." en="Close Dota 2, wait for Steam to finish syncing, then try again."/>
+  <message id="ErrBusy" pt="Outra importação está em andamento." en="Another import is in progress."/>
+  <message id="ErrTarget" pt="A pasta da conta de destino não está disponível." en="The destination account folder is unavailable."/>
+  <message id="ErrOutside" pt="Arquivo fora da seleção de hotkeys." en="This file is outside the hotkey selection."/>
+  <message id="ErrConcurrent" pt="A Steam ou outro programa alterou as hotkeys. Aguarde a sincronização e tente novamente." en="Steam or another program changed the hotkeys. Wait for syncing to finish and try again."/>
+  <message id="ErrVerify" pt="Falha ao conferir as hotkeys gravadas." en="The saved hotkeys could not be verified."/>
+  <message id="PreferenceError" pt="Idioma alterado. Não foi possível salvar a preferência para a próxima vez." en="Language changed. Your preference could not be saved for next time."/>
+  <message id="FileFilter" pt="Hotkeys do Dota 2 (*.zip;*.lst)|*.zip;*.lst|Backup do aplicativo (*.zip)|*.zip|Perfil de hotkeys (*.lst)|*.lst" en="Dota 2 hotkeys (*.zip;*.lst)|*.zip;*.lst|App backup (*.zip)|*.zip|Hotkey profile (*.lst)|*.lst"/>
+  <message id="RestorePrompt" pt="Restaurar o backup de {0} em {1} ({2})?&#10;&#10;O aplicativo vai salvar as hotkeys atuais antes de restaurar." en="Restore the backup from {0} to {1} ({2})?&#10;&#10;Your current hotkeys will be backed up first."/>
+  <message id="ErrRecovery" pt="Restaure o backup para recuperar estes arquivos: {0}&#10;{1}" en="Restore the backup to recover these files: {0}&#10;{1}"/>
+</messages>

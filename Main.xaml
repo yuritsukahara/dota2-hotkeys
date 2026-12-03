@@ -1,50 +1,70 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Dota 2 Hotkeys" Width="870" Height="680" MinWidth="660" MinHeight="480"
-        WindowStartupLocation="CenterScreen" Background="#141719" Foreground="#F2F0EC"
+        WindowStartupLocation="CenterScreen" Background="#171121" Foreground="#F8F4FC"
         FontFamily="Inter, Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="67" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
   <Window.Resources>
-    <SolidColorBrush x:Key="Muted" Color="#A8AEAE"/>
-    <SolidColorBrush x:Key="Accent" Color="#F2AB82"/>
-    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F2F0EC"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <SolidColorBrush x:Key="Muted" Color="#C4B7D2"/>
+    <SolidColorBrush x:Key="Accent" Color="#76FF7D"/>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F8F4FC"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
     <Style x:Key="MutedText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="13"/></Style>
     <Style TargetType="Button">
-      <Setter Property="Background" Value="#2A2E30"/><Setter Property="Foreground" Value="#F2F0EC"/>
-      <Setter Property="BorderBrush" Value="#454A4B"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="#37254D"/><Setter Property="Foreground" Value="#F8F4FC"/>
+      <Setter Property="BorderBrush" Value="#614678"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="16,9"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
         <Border x:Name="Surface" CornerRadius="5" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
           <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
         </Border>
         <ControlTemplate.Triggers>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#F2AB82"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#76FF7D"/></Trigger>
           <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.75"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.43"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
-    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{StaticResource Accent}"/><Setter Property="Foreground" Value="#201A17"/><Setter Property="BorderBrush" Value="#F5BEA0"/><Setter Property="Padding" Value="19,11"/></Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{StaticResource Accent}"/><Setter Property="Foreground" Value="#102516"/><Setter Property="BorderBrush" Value="#9AFF9F"/><Setter Property="Padding" Value="19,11"/></Style>
     <Style x:Key="Link" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Foreground" Value="{StaticResource Accent}"/><Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="6,4"/></Style>
     <Style x:Key="Tab" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#A8AEAE"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#C4B7D2"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
         <Grid Margin="0,0,28,0"><Border x:Name="Underline" Height="2" Background="Transparent" VerticalAlignment="Bottom"/>
           <ContentPresenter Margin="0,12,0,13" VerticalAlignment="Center"/>
         </Grid>
-        <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#F2F0EC"/><Setter TargetName="Underline" Property="Background" Value="{StaticResource Accent}"/></Trigger>
+        <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#F8F4FC"/><Setter TargetName="Underline" Property="Background" Value="{StaticResource Accent}"/></Trigger>
           <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Accent}"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="LanguageChoice" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#D1C4DE"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="Pill" Background="Transparent" CornerRadius="4" Padding="10,3">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="Background" Value="#51336D"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Pill" Property="Background" Value="#6616D9"/><Setter Property="Foreground" Value="White"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="{StaticResource Accent}"/><Setter TargetName="Pill" Property="BorderThickness" Value="1"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="CaptionControl" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="34"/><Setter Property="Height" Value="30"/><Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
     <DataTemplate x:Key="Account">
       <Grid Margin="0,2">
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-        <Border Width="44" Height="44" Background="#413A35" CornerRadius="5" VerticalAlignment="Center">
+        <Border Width="44" Height="44" Background="#463254" CornerRadius="5" VerticalAlignment="Center">
           <Grid><TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
             <Image Source="{Binding Avatar}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/></Grid>
         </Border>
         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Name}" Foreground="#F2F0EC" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-          <TextBlock Text="{Binding Caption}" FontFamily="Consolas" FontSize="11" Foreground="#BCC1C1" Margin="0,4,0,0"/>
+          <TextBlock Text="{Binding Name}" Foreground="#F8F4FC" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding Caption}" FontFamily="Consolas" FontSize="11" Foreground="#D1C4DE" Margin="0,4,0,0"/>
         </StackPanel>
       </Grid>
     </DataTemplate>
@@ -52,8 +72,8 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="10,7"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
         <Border x:Name="Item" Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter/></Border>
-        <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#373B3B"/></Trigger>
-          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#44413C"/></Trigger></ControlTemplate.Triggers>
+        <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#452963"/></Trigger>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#51336D"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="ComboBox">
@@ -63,15 +83,15 @@
         <Grid>
           <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
             <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-              <Border x:Name="Box" Background="#202426" BorderBrush="#474C4D" BorderThickness="1" CornerRadius="6"/>
-              <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#B48F79"/></Trigger></ControlTemplate.Triggers>
+              <Border x:Name="Box" Background="#2A1D3B" BorderBrush="#654B79" BorderThickness="1" CornerRadius="6"/>
+              <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#AF87D9"/></Trigger></ControlTemplate.Triggers>
             </ControlTemplate></ToggleButton.Template>
           </ToggleButton>
           <ContentPresenter Margin="12,7,35,7" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
           <TextBlock x:Name="Hint" Margin="15,0,35,0" Text="{TemplateBinding Tag}" Style="{StaticResource MutedText}" IsHitTestVisible="False" Visibility="Collapsed" TextWrapping="Wrap"/>
-          <Path Margin="0,0,15,0" IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Data="M 0,0 L 4,4 8,0" Stroke="#B9BCBA" StrokeThickness="1.6"/>
+          <Path Margin="0,0,15,0" IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Data="M 0,0 L 4,4 8,0" Stroke="#CCBAD8" StrokeThickness="1.6"/>
           <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
-            <Border Margin="0,3,0,1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="#222729" BorderBrush="#535758" BorderThickness="1" CornerRadius="6" Padding="3">
+            <Border Margin="0,3,0,1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="#2B1D3C" BorderBrush="#7D6391" BorderThickness="1" CornerRadius="6" Padding="3">
               <ScrollViewer CanContentScroll="True"><ItemsPresenter/></ScrollViewer>
             </Border>
           </Popup>
@@ -83,8 +103,8 @@
       <Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
         <Grid Background="Transparent"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <Border x:Name="TickBox" Width="18" Height="18" Background="#232729" BorderBrush="#6A7171" BorderThickness="1" CornerRadius="4">
-            <Path x:Name="Tick" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0,4 L 3,7 10,0" Stroke="#251F1C" StrokeThickness="1.8"/>
+          <Border x:Name="TickBox" Width="18" Height="18" Background="#261C32" BorderBrush="#927DA2" BorderThickness="1" CornerRadius="4">
+            <Path x:Name="Tick" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0,4 L 3,7 10,0" Stroke="#122416" StrokeThickness="1.8"/>
           </Border>
           <ContentPresenter Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center"/>
         </Grid>
@@ -94,93 +114,109 @@
     </Style>
   </Window.Resources>
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="#1B1F21" Padding="30,17">
+    <Border DockPanel.Dock="Top" Background="#29173F" Padding="18,0,8,0" Height="67">
       <DockPanel>
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-          <Ellipse Name="SteamDot" Width="7" Height="7" Fill="#89B99F" VerticalAlignment="Center"/>
-          <TextBlock Name="SteamStatus" Style="{StaticResource MutedText}" Margin="8,0,18,0"/>
-          <Button Name="ChooseSteam" Content="Pasta da Steam" Padding="12,7" FontSize="12" ToolTip="Selecionar a instalação da Steam ou a pasta userdata"/>
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button Name="MinimizeWindow" Style="{StaticResource CaptionControl}" ToolTip="{DynamicResource Text.Minimize}" AutomationProperties.Name="{DynamicResource Text.Minimize}"><Path Data="M0,8 L10,8" Stroke="#F8F4FC" StrokeThickness="1.2"/></Button>
+          <Button Name="MaximizeWindow" Style="{StaticResource CaptionControl}"><Path Name="MaximizeGlyph" Data="M0,0 H10 V10 H0 Z" Stroke="#F8F4FC" StrokeThickness="1.2"/></Button>
+          <Button Name="CloseWindow" Style="{StaticResource CaptionControl}" ToolTip="{DynamicResource Text.CloseWindow}" AutomationProperties.Name="{DynamicResource Text.CloseWindow}"><Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="#F8F4FC" StrokeThickness="1.2"/></Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,13,0">
+          <Ellipse Name="SteamDot" Width="7" Height="7" Fill="#76FF7D" VerticalAlignment="Center"/>
+          <TextBlock Name="SteamStatus" Style="{StaticResource MutedText}" Margin="8,0,12,0"/>
+          <Button Name="ChooseSteam" WindowChrome.IsHitTestVisibleInChrome="True" Content="{DynamicResource Text.SteamFolder}" Padding="10,6" FontSize="12" ToolTip="{DynamicResource Text.SteamFolderHint}"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal">
-          <Border Width="38" Height="36" CornerRadius="7" Background="#F2AB82"><Viewbox Width="24" Height="22">
-            <Canvas Width="26" Height="24"><Path Data="M2,5 L22,5 25,18 5,18 Z" Stroke="#241F1C" StrokeThickness="2" StrokeLineJoin="Round"/>
-              <Path Data="M6,9 L9,9 M11,9 L14,9 M16,9 L19,9 M7,13 L10,13 M12,13 L20,13" Stroke="#241F1C" StrokeThickness="2"/></Canvas></Viewbox></Border>
+          <Border Width="43" Height="43" CornerRadius="9" Background="#6616D9" VerticalAlignment="Center">
+            <Image Name="BrandLogo" Margin="3" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Tango League"/>
+          </Border>
           <TextBlock Margin="12,0,0,0" FontWeight="SemiBold" FontSize="20" Text="Dota 2 Hotkeys"/>
         </StackPanel>
       </DockPanel>
     </Border>
-    <Border DockPanel.Dock="Top" Background="#1B1F21" BorderBrush="#363B3C" BorderThickness="0,0,0,1" Padding="30,0">
-      <StackPanel Orientation="Horizontal">
-        <RadioButton Name="ImportTab" Style="{StaticResource Tab}" GroupName="Page" IsChecked="True" Content="Importar"/>
-        <RadioButton Name="BackupTab" Style="{StaticResource Tab}" GroupName="Page" Content="Backups"/>
-      </StackPanel>
+    <Border DockPanel.Dock="Top" Background="#29173F" BorderBrush="#4D3369" BorderThickness="0,0,0,1" Padding="30,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="{DynamicResource Text.LanguageLabel}" Style="{StaticResource MutedText}" Margin="0,0,8,0" FontSize="12"/>
+          <Border BorderBrush="#654B79" BorderThickness="1" CornerRadius="6" Padding="2" Background="#21162F">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Name="LangPT" GroupName="Language" Style="{StaticResource LanguageChoice}" Content="PT" AutomationProperties.Name="Português (Brasil)" ToolTip="Português (Brasil)"/>
+              <RadioButton Name="LangEN" GroupName="Language" Style="{StaticResource LanguageChoice}" Content="EN" AutomationProperties.Name="English" ToolTip="English"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Name="ImportTab" Style="{StaticResource Tab}" GroupName="Page" IsChecked="True" Content="{DynamicResource Text.ImportTabLabel}"/>
+          <RadioButton Name="BackupTab" Style="{StaticResource Tab}" GroupName="Page" Content="{DynamicResource Text.BackupsLabel}"/>
+        </StackPanel>
+      </DockPanel>
     </Border>
-    <Border DockPanel.Dock="Bottom" BorderBrush="#34393A" BorderThickness="0,1,0,0" Padding="30,11" Background="#1A1E20">
-      <DockPanel><TextBlock Text="STEAM / 570" DockPanel.Dock="Right" FontFamily="Consolas" FontSize="11" Foreground="#9EA5A6" Margin="15,0,0,0"/>
+    <Border DockPanel.Dock="Bottom" BorderBrush="#3D2B4F" BorderThickness="0,1,0,0" Padding="30,11" Background="#20162E">
+      <DockPanel><TextBlock Text="STEAM / 570" DockPanel.Dock="Right" FontFamily="Consolas" FontSize="11" Foreground="#B7A8C7" Margin="15,0,0,0"/>
         <TextBlock Name="Notice" TextWrapping="Wrap" Style="{StaticResource MutedText}"/></DockPanel>
     </Border>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <Grid Margin="30,23,30,22">
         <StackPanel Name="ImportPage">
-          <TextBlock FontSize="30" FontWeight="SemiBold" Text="Importar hotkeys"/>
-          <TextBlock Margin="0,4,0,22" Text="Escolha a origem dos atalhos e a conta que vai recebê-los." Style="{StaticResource MutedText}"/>
+          <TextBlock FontSize="30" FontWeight="SemiBold" Text="{DynamicResource Text.ImportHotkeys}"/>
+          <TextBlock Margin="0,4,0,22" Text="{DynamicResource Text.ImportIntro}" Style="{StaticResource MutedText}"/>
           <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="30"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <StackPanel>
-              <DockPanel Margin="0,0,0,7"><Button DockPanel.Dock="Right" Name="PickFile" Style="{StaticResource Link}" Content="Usar arquivo…"/><TextBlock Text="Origem" FontWeight="SemiBold"/></DockPanel>
+              <DockPanel Margin="0,0,0,7"><Button DockPanel.Dock="Right" Name="PickFile" Style="{StaticResource Link}" Content="{DynamicResource Text.UseFile}"/><TextBlock Text="{DynamicResource Text.SourceLabel}" FontWeight="SemiBold"/></DockPanel>
               <Grid>
-                <ComboBox Name="Source" Tag="Escolher conta de origem" AutomationProperties.Name="Conta de origem" TextSearch.TextPath="Name"/>
-                <Border Name="FileCard" MinHeight="68" Background="#272A29" BorderBrush="#7B6758" BorderThickness="1" CornerRadius="6" Padding="13,8" Visibility="Collapsed">
+                <ComboBox Name="Source" Tag="{DynamicResource Text.SourceHint}" AutomationProperties.Name="{DynamicResource Text.SourceAccount}" TextSearch.TextPath="Name"/>
+                <Border Name="FileCard" MinHeight="68" Background="#31213E" BorderBrush="#896A9F" BorderThickness="1" CornerRadius="6" Padding="13,8" Visibility="Collapsed">
                   <StackPanel VerticalAlignment="Center"><TextBlock Name="FileTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Name="FileDetails" Margin="0,4,0,0" FontSize="11" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"/></StackPanel>
                 </Border>
               </Grid>
             </StackPanel>
             <TextBlock Grid.Column="1" Margin="0,27,0,0" HorizontalAlignment="Center" Text="→" FontSize="17" Foreground="{StaticResource Muted}"/>
-            <StackPanel Grid.Column="2"><TextBlock Margin="0,0,0,7" Height="26" Text="Destino" FontWeight="SemiBold"/>
-              <ComboBox Name="Target" Tag="Escolher conta de destino" AutomationProperties.Name="Conta de destino" TextSearch.TextPath="Name"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Margin="0,0,0,7" Height="26" Text="{DynamicResource Text.TargetLabel}" FontWeight="SemiBold"/>
+              <ComboBox Name="Target" Tag="{DynamicResource Text.TargetHint}" AutomationProperties.Name="{DynamicResource Text.TargetAccount}" TextSearch.TextPath="Name"/></StackPanel>
           </Grid>
-          <TextBlock Text="Hotkeys para importar" FontWeight="SemiBold" FontSize="16" Margin="0,24,0,9"/>
-          <Border Background="#1E2224" BorderThickness="1" BorderBrush="#383D3E" CornerRadius="7">
+          <TextBlock Text="{DynamicResource Text.HotkeysHeading}" FontWeight="SemiBold" FontSize="16" Margin="0,24,0,9"/>
+          <Border Background="#251A34" BorderThickness="1" BorderBrush="#4B365F" CornerRadius="7">
             <StackPanel>
-              <CheckBox Name="GameKeys" Margin="15,11" AutomationProperties.Name="Atalhos do Dota">
-                <StackPanel><TextBlock FontWeight="SemiBold" Text="Atalhos do Dota"/><TextBlock Name="GameInfo" Margin="0,2,0,0" Style="{StaticResource MutedText}" Text="Habilidades, itens e teclas por herói."/></StackPanel>
+              <CheckBox Name="GameKeys" Margin="15,11" AutomationProperties.Name="{DynamicResource Text.DotaKeys}">
+                <StackPanel><TextBlock FontWeight="SemiBold" Text="{DynamicResource Text.DotaKeys}"/><TextBlock Name="GameInfo" Margin="0,2,0,0" Style="{StaticResource MutedText}" Text="{DynamicResource Text.DotaKeysInfo}"/></StackPanel>
               </CheckBox>
-              <Border Background="#383D3E" Height="1"/>
-              <CheckBox Name="ConsoleKeys" Margin="15,11" AutomationProperties.Name="Binds de console">
-                <StackPanel><TextBlock FontWeight="SemiBold" Text="Binds de console"/><TextBlock Name="ConsoleInfo" Margin="0,2,0,0" Style="{StaticResource MutedText}" Text="Comandos adicionais atribuídos a teclas."/></StackPanel>
+              <Border Background="#4B365F" Height="1"/>
+              <CheckBox Name="ConsoleKeys" Margin="15,11" AutomationProperties.Name="{DynamicResource Text.ConsoleBinds}">
+                <StackPanel><TextBlock FontWeight="SemiBold" Text="{DynamicResource Text.ConsoleBinds}"/><TextBlock Name="ConsoleInfo" Margin="0,2,0,0" Style="{StaticResource MutedText}" Text="{DynamicResource Text.NoBinds}"/></StackPanel>
               </CheckBox>
             </StackPanel>
           </Border>
           <Grid Margin="0,22,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0"><TextBlock Text="Backup automático" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="13"/>
-              <TextBlock Text="Você pode desfazer a importação na aba Backups." Margin="0,3,0,0" Style="{StaticResource MutedText}" TextWrapping="Wrap"/></StackPanel>
-            <Button Name="Apply" Grid.Column="1" Content="Importar hotkeys" Style="{StaticResource Primary}"/>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0"><TextBlock Text="{DynamicResource Text.AutoBackup}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="13"/>
+              <TextBlock Text="{DynamicResource Text.UndoTip}" Margin="0,3,0,0" Style="{StaticResource MutedText}" TextWrapping="Wrap"/></StackPanel>
+            <Button Name="Apply" Grid.Column="1" Content="{DynamicResource Text.ImportHotkeys}" Style="{StaticResource Primary}"/>
           </Grid>
         </StackPanel>
         <StackPanel Name="BackupPage" Visibility="Collapsed">
-          <TextBlock FontSize="30" FontWeight="SemiBold" Text="Backups"/>
-          <TextBlock Margin="0,4,0,17" Text="Salve as hotkeys de uma conta ou recupere uma versão anterior." Style="{StaticResource MutedText}"/>
-          <TextBlock Text="Conta Steam" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock FontSize="30" FontWeight="SemiBold" Text="{DynamicResource Text.BackupsLabel}"/>
+          <TextBlock Margin="0,4,0,17" Text="{DynamicResource Text.BackupIntro}" Style="{StaticResource MutedText}"/>
+          <TextBlock Text="{DynamicResource Text.SteamAccount}" FontWeight="SemiBold" Margin="0,0,0,6"/>
           <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <ComboBox Name="BackupAccount" Tag="Escolher conta" AutomationProperties.Name="Conta dos backups" TextSearch.TextPath="Name"/>
-            <Button Grid.Column="1" Name="Save" Margin="15,0,0,0" VerticalAlignment="Center" Content="Criar backup" Style="{StaticResource Primary}"/>
+            <ComboBox Name="BackupAccount" Tag="{DynamicResource Text.ChooseAccount}" AutomationProperties.Name="{DynamicResource Text.BackupAccountLabel}" TextSearch.TextPath="Name"/>
+            <Button Grid.Column="1" Name="Save" Margin="15,0,0,0" VerticalAlignment="Center" Content="{DynamicResource Text.CreateBackup}" Style="{StaticResource Primary}"/>
           </Grid>
-          <DockPanel Margin="0,16,0,6"><Button Name="OpenFolder" Style="{StaticResource Link}" DockPanel.Dock="Right" Content="Abrir pasta dos backups"/><TextBlock Text="Histórico da conta" FontWeight="SemiBold" FontSize="16"/></DockPanel>
-          <Border CornerRadius="7" BorderBrush="#383D3E" BorderThickness="1" Background="#1E2224" Padding="4">
+          <DockPanel Margin="0,16,0,6"><Button Name="OpenFolder" Style="{StaticResource Link}" DockPanel.Dock="Right" Content="{DynamicResource Text.OpenBackupFolder}"/><TextBlock Text="{DynamicResource Text.AccountHistory}" FontWeight="SemiBold" FontSize="16"/></DockPanel>
+          <Border CornerRadius="7" BorderBrush="#4B365F" BorderThickness="1" Background="#251A34" Padding="4">
             <Grid>
-              <ListBox Name="HistoryList" Height="141" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Histórico de backups">
+              <ListBox Name="HistoryList" Height="141" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{DynamicResource Text.BackupHistory}">
                 <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Name="Row" CornerRadius="4" Background="Transparent" Padding="11,6"><ContentPresenter/></Border>
-                    <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#433931"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#AC876F"/><Setter TargetName="Row" Property="BorderThickness" Value="1"/></Trigger></ControlTemplate.Triggers>
+                    <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#4A2E67"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#AE86D8"/><Setter TargetName="Row" Property="BorderThickness" Value="1"/></Trigger></ControlTemplate.Triggers>
                   </ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate><DataTemplate><DockPanel><TextBlock Text="{Binding Details}" DockPanel.Dock="Right" FontSize="12" Style="{StaticResource MutedText}"/><TextBlock Text="{Binding Title}" Foreground="#F2F0EC" FontWeight="SemiBold" Margin="0,0,10,0"/></DockPanel></DataTemplate></ListBox.ItemTemplate>
+                <ListBox.ItemTemplate><DataTemplate><DockPanel><TextBlock Text="{Binding Details}" DockPanel.Dock="Right" FontSize="12" Style="{StaticResource MutedText}"/><TextBlock Text="{Binding Title}" Foreground="#F8F4FC" FontWeight="SemiBold" Margin="0,0,10,0"/></DockPanel></DataTemplate></ListBox.ItemTemplate>
               </ListBox>
               <StackPanel Name="EmptyHistory" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-                <TextBlock Text="Nenhum backup desta conta" HorizontalAlignment="Center" FontWeight="SemiBold"/>
-                <TextBlock Text="Os backups manuais e automáticos aparecem aqui." Margin="0,5,0,0" Style="{StaticResource MutedText}"/>
+                <TextBlock Text="{DynamicResource Text.EmptyBackups}" HorizontalAlignment="Center" FontWeight="SemiBold"/>
+                <TextBlock Text="{DynamicResource Text.EmptyBackupsHelp}" Margin="0,5,0,0" Style="{StaticResource MutedText}"/>
               </StackPanel>
             </Grid>
           </Border>
-          <Button Name="Restore" Content="Restaurar selecionado" Margin="0,15,0,0" HorizontalAlignment="Right"/>
+          <Button Name="Restore" Content="{DynamicResource Text.RestoreSelected}" Margin="0,15,0,0" HorizontalAlignment="Right"/>
         </StackPanel>
       </Grid>
     </ScrollViewer>

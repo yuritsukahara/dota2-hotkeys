@@ -4,6 +4,8 @@ Copie os atalhos do Dota 2 entre contas Steam no Windows. Escolha a origem e o d
 
 **[Baixar Dota2Hotkeys.exe para Windows](https://github.com/yuritsukahara/dota2-hotkeys/releases/latest/download/Dota2Hotkeys.exe)**
 
+A interface usa as cores e a logo da Tango League. Use **PT / EN** no topo para alternar entre português do Brasil e inglês. A escolha vale imediatamente e fica salva para a próxima abertura.
+
 ## Como usar
 
 1. Abra o Dota 2 pelo menos uma vez em cada conta que pretende usar. Feche o jogo e aguarde a sincronização da Steam.
@@ -26,6 +28,7 @@ O executável usa WPF e o .NET Framework do Windows. Na pasta do repositório, e
 ```powershell
 .\Compilar.ps1
 .\tests\SteamLocator.ps1
+.\tests\Interface.ps1
 ```
 
-A compilação gera `Dota2Hotkeys.exe` na própria pasta. O teste cria instalações temporárias para conferir a descoberta da Steam.
+A compilação gera `Dota2Hotkeys.exe` na própria pasta. Os testes usam contas temporárias para conferir a busca pela Steam, a troca de idioma e os controles da janela.
